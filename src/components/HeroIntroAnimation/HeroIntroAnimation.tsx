@@ -12,10 +12,10 @@ const PHRASES: IntroPhrase[] = [
   { text: 'Turning Ideas Into Reality.', highlight: 'Reality.' },
 ];
 
-const TYPE_SPEED_MS = 95;
-const DELETE_SPEED_MS = 45;
-const HOLD_MS = 2200;
-const PAUSE_BEFORE_NEXT_MS = 350;
+const TYPE_SPEED_MS = 130;
+const DELETE_SPEED_MS = 65;
+const HOLD_MS = 2600;
+const PAUSE_BEFORE_NEXT_MS = 450;
 
 export function HeroIntroAnimation() {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -64,7 +64,7 @@ export function HeroIntroAnimation() {
 
   return (
     <div
-      className="pointer-events-none relative mb-8 flex min-h-[3.5rem] w-full items-center justify-center overflow-hidden px-2 text-center sm:min-h-[4.25rem]"
+      className="pointer-events-none relative mb-8 flex min-h-[4.25rem] w-full items-center justify-center overflow-hidden px-2 text-center sm:min-h-[5.25rem]"
       aria-live="polite"
       aria-atomic="true"
     >
@@ -72,7 +72,7 @@ export function HeroIntroAnimation() {
         className="font-normal tracking-tight text-[var(--text-primary)]"
         style={{
           fontFamily: "'Silkscreen', monospace",
-          fontSize: 'clamp(1.2rem, 2.8vw + 0.4rem, 2.15rem)',
+          fontSize: 'clamp(1.45rem, 3.6vw + 0.5rem, 2.75rem)',
           lineHeight: 1.25,
         }}
       >
