@@ -69,10 +69,11 @@ export function HeroIntroAnimation() {
       aria-atomic="true"
     >
       <p
-        className="font-semibold tracking-tight text-[var(--text-primary)]"
+        className="font-normal tracking-tight text-[var(--text-primary)]"
         style={{
-          fontSize: 'clamp(1.35rem, 3.2vw + 0.5rem, 2.5rem)',
-          lineHeight: 1.2,
+          fontFamily: "'Silkscreen', monospace",
+          fontSize: 'clamp(1.2rem, 2.8vw + 0.4rem, 2.15rem)',
+          lineHeight: 1.25,
         }}
       >
         <span>{beforeHighlight}</span>

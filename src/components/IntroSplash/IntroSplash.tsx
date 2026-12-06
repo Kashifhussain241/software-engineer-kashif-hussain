@@ -133,3 +133,4 @@ export function IntroSplash({ visible, onComplete }: IntroSplashProps) {
     </AnimatePresence>
   );
 }
+
