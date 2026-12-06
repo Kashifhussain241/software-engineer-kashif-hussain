@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with your actual production domain before deploying
+Sitemap: https://kashif-portfolio.vercel.app/sitemap.xml

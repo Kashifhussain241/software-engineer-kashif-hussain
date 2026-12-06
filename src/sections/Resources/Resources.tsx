@@ -91,6 +91,8 @@ export function Resources() {
                     <img
                       src={tjSportsScreenshot}
                       alt={`${featuredProject.title} application preview`}
+                      width={1280}
+                      height={800}
                       loading="lazy"
                       className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 hover:scale-[1.02]"
                     />
