@@ -76,11 +76,24 @@ export function GitHub() {
               initial={{ width: 0 }}
               whileInView={{ width: `${PROGRESS_PERCENT}%` }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-full rounded-full bg-gradient-to-r from-[var(--accent-green-deep)] to-[var(--accent-green)]"
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#16a34a] via-[#22c55e] to-[#4ade80]"
             >
-              <span
-                className="absolute right-0.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-xs"
+              <motion.span
+                aria-hidden="true"
+                animate={{ x: ['-100%', '220%'] }}
+                transition={{
+                  duration: 2.2,
+                  repeat: Infinity,
+                  repeatDelay: 1.4,
+                  ease: 'easeInOut',
+                }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+              />
+              <motion.span
+                animate={{ scale: [1, 1.2, 1], opacity: [0.9, 1, 0.9] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute right-0.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]"
                 aria-hidden="true"
               />
             </motion.div>
