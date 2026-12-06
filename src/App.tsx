@@ -1,7 +1,9 @@
-import { MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
+import { useState } from 'react';
 import { CursorBubbleEffect } from './components/CursorBubbleEffect/CursorBubbleEffect';
 import { Footer } from './components/Footer/Footer';
 import { HatchDivider } from './components/HatchDivider/HatchDivider';
+import { IntroSplash } from './components/IntroSplash/IntroSplash';
 import { Navbar } from './components/Navbar/Navbar';
 import { ParticleBackground } from './components/ParticleBackground/ParticleBackground';
 import { ProfileHero } from './components/ProfileHero/ProfileHero';
@@ -18,10 +20,18 @@ import { Skills } from './sections/Skills/Skills';
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const [showIntro, setShowIntro] = useState(true);
 
   return (
     <MotionConfig reducedMotion="never">
-    <div className="viewport-grid-bg relative min-h-screen w-full text-[var(--text-primary)]">
+    <IntroSplash visible={showIntro} onComplete={() => setShowIntro(false)} />
+
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? 14 : 0 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="viewport-grid-bg relative min-h-screen w-full text-[var(--text-primary)]"
+    >
       {/* Skip-to-main for keyboard users */}
       <a
         href="#main-content"
@@ -63,7 +73,7 @@ export function App() {
           <Footer />
         </div>
       </div>
-    </div>
+    </motion.div>
     </MotionConfig>
   );
 }
