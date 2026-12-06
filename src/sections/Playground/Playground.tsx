@@ -1,20 +1,23 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertCircle,
   Braces,
   Check,
-  Columns2,
+  CheckCircle2,
+  Code2,
   Copy,
   Download,
   Maximize2,
   Minimize2,
   Palette,
   Play,
+  Redo2,
   Regex,
-  RotateCcw,
   Terminal,
   Trash2,
   Undo2,
   Upload,
+  Zap,
 } from 'lucide-react';
 import {
   useMemo,
@@ -29,16 +32,8 @@ import { SectionReveal } from '../../components/MotionPrimitives/MotionPrimitive
 type Tab = 'json' | 'api' | 'regex' | 'contrast';
 
 const SAMPLE_JSON = `{
-  "name": "Kashif Hussain",
-  "role": "Full-Stack Software Engineer",
-  "location": "Islamabad / Rawalpindi, Pakistan",
-  "stack": [
-    "React",
-    "TypeScript",
-    "ASP.NET Core",
-    "SQL Server"
-  ],
-  "available": true
+  "name": "Kashif Hussain", "role": "Full-Stack Software Engineer",
+  "stack": ["React", "TypeScript", "ASP.NET Core", "SQL Server"]
 }`;
 
 const MOCK_ENDPOINTS: Record<
@@ -169,11 +164,11 @@ function highlightJsonLine(line: string): ReactNode[] {
     const token = match[0];
     const isKey = Boolean(match[2]);
 
-    let className = 'text-[var(--accent-gold)]'; // number / boolean / null
+    let className = 'text-[var(--accent-gold)]';
     if (isKey) {
-      className = 'font-medium text-[var(--accent-green-deep)]';
+      className = 'font-medium text-[#1D4ED8] dark:text-[#60A5FA]';
     } else if (token.startsWith('"')) {
-      className = 'text-[var(--accent-green)]';
+      className = 'text-[#B91C1C] dark:text-[#F87171]';
     }
 
     parts.push(
@@ -197,12 +192,13 @@ export function Playground() {
   // JSON Formatter state
   const [jsonInput, setJsonInput] = useState(SAMPLE_JSON);
   const [history, setHistory] = useState<string[]>([]);
+  const [redoStack, setRedoStack] = useState<string[]>([]);
   const [copiedJson, setCopiedJson] = useState(false);
-  const [splitView, setSplitView] = useState(false);
   const [expandedEditor, setExpandedEditor] = useState(false);
   const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 });
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const gutterRef = useRef<HTMLDivElement | null>(null);
+  const highlightRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // API Explorer state
@@ -227,6 +223,7 @@ export function Playground() {
 
   const updateJsonWithHistory = (nextValue: string) => {
     setHistory((prev) => [...prev.slice(-24), jsonInput]);
+    setRedoStack([]);
     setJsonInput(nextValue);
   };
 
@@ -234,7 +231,16 @@ export function Playground() {
     if (history.length === 0) return;
     const previous = history[history.length - 1];
     setHistory((prev) => prev.slice(0, -1));
+    setRedoStack((prev) => [...prev, jsonInput]);
     setJsonInput(previous);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((prev) => prev.slice(0, -1));
+    setHistory((prev) => [...prev, jsonInput]);
+    setJsonInput(next);
   };
 
   const formatJson = (spaces: number) => {
@@ -278,6 +284,16 @@ export function Playground() {
       line: lines.length,
       col: lines[lines.length - 1].length + 1,
     });
+  };
+
+  const syncScroll = (target: HTMLTextAreaElement) => {
+    if (gutterRef.current) {
+      gutterRef.current.scrollTop = target.scrollTop;
+    }
+    if (highlightRef.current) {
+      highlightRef.current.scrollTop = target.scrollTop;
+      highlightRef.current.scrollLeft = target.scrollLeft;
+    }
   };
 
   const handleEditorKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -362,39 +378,46 @@ export function Playground() {
   return (
     <section id="playground" className="px-5 py-10 sm:px-8 sm:py-12" aria-labelledby="playground-heading">
       <SectionReveal>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        {/* Header matching reference */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)]">
                 SANDBOX
               </span>
             </div>
-            <h2
-              id="playground-heading"
-              className="mt-2 font-bold tracking-[-0.03em] text-[var(--text-primary)]"
-              style={{ fontSize: 'var(--heading-md)', lineHeight: 1.2 }}
-            >
-              Playground
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-[var(--text-secondary)]">
+            <div className="mt-1.5 flex items-center gap-2.5">
+              <h2
+                id="playground-heading"
+                className="font-bold tracking-[-0.03em] text-[var(--text-primary)]"
+                style={{ fontSize: 'var(--heading-md)', lineHeight: 1.2 }}
+              >
+                Playground
+              </h2>
+              <span className="rounded-full border border-[var(--grid-border)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-green)] shadow-[var(--shadow-subtle)]">
+                v2.0
+              </span>
+            </div>
+            <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
               Interactive developer tools and live UI experiments.
             </p>
           </div>
 
-          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-            4 interactive tools
-          </span>
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--grid-border)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-subtle)]">
+            <Code2 className="h-3.5 w-3.5 text-[var(--accent-green)]" />
+            <span>Powerful JSON tools at your fingertips</span>
+          </div>
         </div>
 
         {/* Window-style Sandbox Container */}
-        <div className="mt-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface)] shadow-[var(--shadow-subtle)]">
+        <div className="mt-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
           {/* Top Window Bar + Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--grid-border)] bg-[var(--bg-main)] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--grid-border)] bg-[var(--bg-main)]/75 px-4 py-2.5">
             <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--grid-border)]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--grid-border)]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-green)]/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#F87171]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FBBF24]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#34D399]" />
             </div>
 
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Playground tools">
@@ -408,10 +431,10 @@ export function Playground() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setTab(t.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all duration-150 ${
+                    className={`inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
                       isActive
-                        ? 'border-[var(--accent-green)] bg-[var(--accent-green-light)] text-[var(--accent-green-deep)] shadow-[var(--shadow-subtle)]'
-                        : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--grid-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                        ? 'border-[var(--accent-green)]/45 bg-[var(--accent-green-light)]/70 text-[var(--accent-green-deep)] shadow-[var(--shadow-subtle)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -423,7 +446,7 @@ export function Playground() {
           </div>
 
           {/* Active Tool Body */}
-          <div className="p-4 sm:p-5">
+          <div className="p-3.5 sm:p-4">
             <AnimatePresence mode="wait">
               {tab === 'json' && (
                 <motion.div
@@ -434,43 +457,24 @@ export function Playground() {
                   transition={{ duration: 0.16 }}
                   className="space-y-3"
                 >
-                  {/* Compact Action Toolbar */}
+                  {/* Toolbar */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
+                    {/* Left group: Status pill + File actions */}
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => formatJson(2)}
-                        disabled={!jsonValidation.valid}
-                        title="Format JSON (Ctrl+Enter)"
-                        className="rounded-[var(--radius-sm)] border border-[var(--accent-green-deep)] bg-[var(--accent-green)] px-2.5 py-1 font-mono text-[11px] font-medium text-white transition-colors hover:bg-[var(--accent-green-deep)] disabled:cursor-not-allowed disabled:opacity-45"
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 py-1 text-xs font-medium ${
+                          jsonValidation.valid
+                            ? 'border-[var(--accent-green)]/30 bg-[var(--accent-green-light)]/60 text-[var(--accent-green-deep)]'
+                            : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+                        }`}
                       >
-                        Format
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => formatJson(0)}
-                        disabled={!jsonValidation.valid}
-                        className="rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)] disabled:cursor-not-allowed disabled:opacity-45"
-                      >
-                        Minify
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          copyText(jsonInput, () => {
-                            setCopiedJson(true);
-                            window.setTimeout(() => setCopiedJson(false), 1500);
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)]"
-                      >
-                        {copiedJson ? (
-                          <Check className="h-3 w-3 text-[var(--accent-green)]" />
+                        {jsonValidation.valid ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-green)]" />
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          <AlertCircle className="h-3.5 w-3.5" />
                         )}
-                        <span>{copiedJson ? 'Copied' : 'Copy'}</span>
-                      </button>
+                        <span>{jsonValidation.valid ? 'Valid JSON' : 'Invalid JSON'}</span>
+                      </span>
 
                       <input
                         ref={fileInputRef}
@@ -483,116 +487,172 @@ export function Playground() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)]"
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-transparent px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--grid-border)] hover:bg-[var(--bg-main)]"
                       >
-                        <Upload className="h-3 w-3" />
+                        <Upload className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                         <span>Upload</span>
                       </button>
+
                       <button
                         type="button"
                         onClick={handleDownloadJson}
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)]"
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-transparent px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--grid-border)] hover:bg-[var(--bg-main)]"
                       >
-                        <Download className="h-3 w-3" />
+                        <Download className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                         <span>Download</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => updateJsonWithHistory('')}
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-transparent px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--grid-border)] hover:bg-[var(--bg-main)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                        <span>Clear</span>
                       </button>
                     </div>
 
+                    {/* Right group: Format, Minify, Copy, Undo, Redo, Expand */}
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => formatJson(2)}
+                        disabled={!jsonValidation.valid}
+                        title="Format JSON (Ctrl+Enter)"
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)] disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <Play className="h-3 w-3" />
+                        <span>Format</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => formatJson(0)}
+                        disabled={!jsonValidation.valid}
+                        className="rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)] disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        Minify
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(jsonInput, () => {
+                            setCopiedJson(true);
+                            window.setTimeout(() => setCopiedJson(false), 1500);
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)]"
+                      >
+                        {copiedJson ? (
+                          <Check className="h-3.5 w-3.5 text-[var(--accent-green)]" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                        )}
+                        <span>{copiedJson ? 'Copied' : 'Copy'}</span>
+                      </button>
+
+                      <span className="mx-0.5 hidden h-4 w-px bg-[var(--grid-border)] sm:inline-block" />
+
                       <button
                         type="button"
                         onClick={handleUndo}
                         disabled={history.length === 0}
-                        title="Undo last change"
-                        aria-label="Undo last change"
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2 py-1 font-mono text-[11px] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-green)] disabled:cursor-not-allowed disabled:opacity-40"
+                        title="Undo"
+                        aria-label="Undo"
+                        className="rounded-[var(--radius-sm)] p-1.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-main)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
-                        <Undo2 className="h-3 w-3" />
-                        <span className="hidden sm:inline">Undo</span>
+                        <Undo2 className="h-3.5 w-3.5" />
                       </button>
+
                       <button
                         type="button"
-                        onClick={() => updateJsonWithHistory('')}
-                        title="Clear editor"
-                        aria-label="Clear editor"
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2 py-1 font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--text-primary)]"
+                        onClick={handleRedo}
+                        disabled={redoStack.length === 0}
+                        title="Redo"
+                        aria-label="Redo"
+                        className="rounded-[var(--radius-sm)] p-1.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-main)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
-                        <Trash2 className="h-3 w-3" />
-                        <span className="hidden sm:inline">Clear</span>
+                        <Redo2 className="h-3.5 w-3.5" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => updateJsonWithHistory(SAMPLE_JSON)}
-                        title="Reset sample JSON"
-                        aria-label="Reset sample JSON"
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2 py-1 font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--text-primary)]"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSplitView((prev) => !prev)}
-                        aria-pressed={splitView}
-                        title="Toggle split preview"
-                        className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-1 font-mono text-[11px] transition-colors ${
-                          splitView
-                            ? 'border-[var(--accent-green)] bg-[var(--accent-green-light)] text-[var(--accent-green-deep)]'
-                            : 'border-[var(--grid-border)] bg-[var(--bg-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <Columns2 className="h-3 w-3" />
-                        <span className="hidden sm:inline">Split</span>
-                      </button>
+
                       <button
                         type="button"
                         onClick={() => setExpandedEditor((prev) => !prev)}
                         aria-pressed={expandedEditor}
                         title={expandedEditor ? 'Collapse editor' : 'Expand editor'}
                         aria-label={expandedEditor ? 'Collapse editor' : 'Expand editor'}
-                        className="inline-flex items-center justify-center rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] p-1.5 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--text-primary)]"
+                        className="rounded-[var(--radius-sm)] p-1.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-main)]"
                       >
                         {expandedEditor ? (
-                          <Minimize2 className="h-3 w-3" />
+                          <Minimize2 className="h-3.5 w-3.5" />
                         ) : (
-                          <Maximize2 className="h-3 w-3" />
+                          <Maximize2 className="h-3.5 w-3.5" />
                         )}
                       </button>
                     </div>
                   </div>
 
-                  {/* Editor + Optional Split Preview */}
-                  <div className={`grid gap-3 ${splitView ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
-                    {/* Code Editor with Line Numbers */}
+                  {/* Syntax-Highlighted Editor with Line Numbers & Floating Cursor Pill */}
+                  <div
+                    className={`relative flex overflow-hidden rounded-[var(--radius-md)] border bg-[var(--bg-main)] transition-colors ${
+                      jsonValidation.valid
+                        ? 'border-[var(--grid-border)] focus-within:border-[var(--accent-green)]'
+                        : 'border-red-500/60 focus-within:border-red-500'
+                    }`}
+                  >
+                    {/* Line Numbers Gutter */}
                     <div
-                      className={`flex overflow-hidden rounded-[var(--radius-md)] border bg-[var(--bg-main)] transition-all ${
-                        jsonValidation.valid
-                          ? 'border-[var(--grid-border)] focus-within:border-[var(--accent-green)]'
-                          : 'border-red-500/60 focus-within:border-red-500'
-                      }`}
+                      ref={gutterRef}
+                      aria-hidden="true"
+                      className="select-none overflow-hidden border-r border-[var(--accent-green)]/30 bg-[var(--bg-secondary)]/45 px-3 py-3 text-right font-mono text-xs leading-[1.65] text-[var(--text-secondary)]"
                     >
-                      <div
-                        ref={gutterRef}
+                      {jsonLines.map((_, idx) => {
+                        const lineNum = idx + 1;
+                        const isErrorLine = jsonValidation.errorLine === lineNum;
+                        return (
+                          <div
+                            key={lineNum}
+                            className={
+                              isErrorLine
+                                ? 'rounded bg-red-500/15 px-1 font-semibold text-red-600 dark:text-red-400'
+                                : ''
+                            }
+                          >
+                            {lineNum}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Editor Overlay Container */}
+                    <div
+                      className="relative flex-1 overflow-hidden"
+                      style={{ minHeight: expandedEditor ? '320px' : '180px' }}
+                    >
+                      {/* Floating Cursor Pill */}
+                      <span
+                        className="pointer-events-none absolute right-2.5 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[var(--grid-border)] bg-[var(--bg-surface)]/95 px-2.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] shadow-[var(--shadow-subtle)]"
                         aria-hidden="true"
-                        className="select-none overflow-hidden border-r border-[var(--grid-border)] bg-[var(--bg-secondary)]/55 px-2.5 py-3 text-right font-mono text-[11px] leading-[1.6] text-[var(--text-secondary)]"
                       >
-                        {jsonLines.map((_, idx) => {
-                          const lineNum = idx + 1;
-                          const isErrorLine = jsonValidation.errorLine === lineNum;
-                          return (
-                            <div
-                              key={lineNum}
-                              className={
-                                isErrorLine
-                                  ? 'rounded bg-red-500/15 px-1 font-semibold text-red-600 dark:text-red-400'
-                                  : ''
-                              }
-                            >
-                              {lineNum}
-                            </div>
-                          );
-                        })}
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" />
+                        <span>
+                          Ln {cursorPos.line}, Col {cursorPos.col}
+                        </span>
+                      </span>
+
+                      {/* Syntax Highlight Layer */}
+                      <div
+                        ref={highlightRef}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre p-3 font-mono text-xs leading-[1.65] text-[var(--text-primary)]"
+                      >
+                        {jsonLines.map((line, idx) => (
+                          <div key={idx}>{highlightJsonLine(line)}</div>
+                        ))}
                       </div>
 
+                      {/* Transparent Textarea Layer */}
                       <textarea
                         ref={textareaRef}
                         value={jsonInput}
@@ -600,80 +660,66 @@ export function Playground() {
                           updateJsonWithHistory(e.target.value);
                           updateCursorPosition();
                         }}
-                        onScroll={(e) => {
-                          if (gutterRef.current) {
-                            gutterRef.current.scrollTop = e.currentTarget.scrollTop;
-                          }
-                        }}
+                        onScroll={(e) => syncScroll(e.currentTarget)}
                         onClick={updateCursorPosition}
                         onKeyUp={updateCursorPosition}
                         onKeyDown={handleEditorKeyDown}
                         spellCheck={false}
                         aria-label="JSON editor"
-                        style={{
-                          minHeight: expandedEditor ? '340px' : '200px',
-                        }}
-                        className="w-full resize-y overflow-x-auto whitespace-pre bg-transparent p-3 font-mono text-xs leading-[1.6] text-[var(--text-primary)] caret-[var(--accent-green)] focus:outline-none"
+                        style={{ minHeight: expandedEditor ? '320px' : '180px' }}
+                        className="relative z-10 h-full w-full resize-y overflow-x-auto whitespace-pre bg-transparent p-3 font-mono text-xs leading-[1.65] text-transparent caret-[var(--text-primary)] selection:bg-[var(--accent-green)]/20 focus:outline-none"
                       />
                     </div>
-
-                    {/* Syntax-Highlighted Preview Pane */}
-                    {splitView && (
-                      <div
-                        className="overflow-auto rounded-[var(--radius-md)] border border-[var(--grid-border)] bg-[var(--bg-main)] p-3 font-mono text-xs leading-[1.6]"
-                        style={{
-                          maxHeight: expandedEditor ? '340px' : '220px',
-                        }}
-                        aria-label="Syntax-highlighted JSON preview"
-                      >
-                        {jsonLines.map((line, idx) => {
-                          const lineNum = idx + 1;
-                          const isErrorLine = jsonValidation.errorLine === lineNum;
-                          return (
-                            <div
-                              key={lineNum}
-                              className={`whitespace-pre ${
-                                isErrorLine ? 'bg-red-500/10' : ''
-                              }`}
-                            >
-                              {highlightJsonLine(line)}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
                   </div>
 
-                  {/* Real-time Validation & Status Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-3 py-2 font-mono text-[11px]">
-                    <div className="flex flex-wrap items-center gap-2">
+                  {/* Bottom Status Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                    <div className="flex flex-wrap items-center gap-3">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium ${
                           jsonValidation.valid
-                            ? 'bg-[var(--accent-green-light)] text-[var(--accent-green-deep)]'
+                            ? 'bg-[var(--accent-green-light)]/70 text-[var(--accent-green-deep)]'
                             : 'bg-red-500/10 text-red-600 dark:text-red-400'
                         }`}
                       >
-                        {jsonValidation.valid ? 'Valid JSON' : 'Invalid JSON'}
+                        {jsonValidation.valid ? (
+                          <CheckCircle2 className="h-3 w-3 text-[var(--accent-green)]" />
+                        ) : (
+                          <AlertCircle className="h-3 w-3" />
+                        )}
+                        <span>{jsonValidation.valid ? 'Valid JSON' : 'Invalid JSON'}</span>
                       </span>
 
-                      {!jsonValidation.valid && jsonValidation.errorMessage && (
-                        <span className="text-red-600 dark:text-red-400">
-                          {jsonValidation.errorLine && jsonValidation.errorCol
-                            ? `Ln ${jsonValidation.errorLine}, Col ${jsonValidation.errorCol}: `
-                            : ''}
-                          {jsonValidation.errorMessage}
-                        </span>
-                      )}
+                      <span className="border-l border-[var(--grid-border)] pl-3">
+                        Lines: {jsonLines.length}
+                      </span>
+                      <span className="border-l border-[var(--grid-border)] pl-3">
+                        Characters: {jsonInput.length}
+                      </span>
+                      <span className="border-l border-[var(--grid-border)] pl-3">
+                        Size: {formatBytes(jsonBytes)}
+                      </span>
+                      <span className="hidden border-l border-[var(--grid-border)] pl-3 sm:inline">
+                        UTF-8
+                      </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[var(--text-secondary)]">
-                      <span>
-                        Ln {cursorPos.line}, Col {cursorPos.col}
+                    <div className="flex items-center gap-3">
+                      {jsonValidation.valid ? (
+                        <span className="inline-flex items-center gap-1 text-[var(--text-primary)]">
+                          <Zap className="h-3 w-3 text-[var(--accent-green)]" />
+                          <span>Ready to parse</span>
+                        </span>
+                      ) : (
+                        <span className="text-red-600 dark:text-red-400">
+                          {jsonValidation.errorLine && jsonValidation.errorCol
+                            ? `Ln ${jsonValidation.errorLine}, Col ${jsonValidation.errorCol}`
+                            : 'Syntax error'}
+                        </span>
+                      )}
+                      <span className="border-l border-[var(--grid-border)] pl-3">
+                        {jsonInput.length} chars
                       </span>
-                      <span>{jsonLines.length} lines</span>
-                      <span>{jsonInput.length} chars</span>
-                      <span>{formatBytes(jsonBytes)}</span>
                     </div>
                   </div>
                 </motion.div>
