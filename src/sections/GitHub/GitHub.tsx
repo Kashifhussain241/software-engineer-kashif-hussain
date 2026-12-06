@@ -47,75 +47,87 @@ export function GitHub() {
         </div>
 
         {/* 2026 Earning Goal */}
-        <div className="mt-6 rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-subtle)] sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--accent-green)]/30 bg-[var(--accent-green-light)] text-[var(--accent-green)]">
-                <TrendingUp className="h-3.5 w-3.5" />
-              </span>
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[var(--accent-green)]">
-                2026 EARNING GOAL
-              </span>
-            </div>
-
-            <span className="font-mono text-xs text-[var(--text-secondary)]">
-              {PROGRESS_PERCENT}% complete
-            </span>
-          </div>
-
-          {/* Progress Bar */}
+        <div className="relative mt-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-subtle)] sm:p-6">
+          {/* Subtle radial green aura like reference */}
           <div
-            className="relative mt-4 h-3 w-full overflow-hidden rounded-full border border-[var(--grid-border)] bg-[var(--bg-main)]"
-            role="progressbar"
-            aria-valuenow={EARNED_SO_FAR}
-            aria-valuemin={0}
-            aria-valuemax={ANNUAL_GOAL}
-            aria-label="2026 earning goal progress"
-          >
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: `${PROGRESS_PERCENT}%` }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#16a34a] via-[#22c55e] to-[#4ade80]"
-            >
-              <motion.span
-                aria-hidden="true"
-                animate={{ x: ['-100%', '220%'] }}
-                transition={{
-                  duration: 2.2,
-                  repeat: Infinity,
-                  repeatDelay: 1.4,
-                  ease: 'easeInOut',
-                }}
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-              />
-              <motion.span
-                animate={{ scale: [1, 1.2, 1], opacity: [0.9, 1, 0.9] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute right-0.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]"
-                aria-hidden="true"
-              />
-            </motion.div>
-          </div>
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_center,rgba(52,211,153,0.10),transparent_70%)]"
+            aria-hidden="true"
+          />
 
-          <div className="mt-4 flex items-end justify-between gap-4">
-            <div>
-              <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                Earned so far
-              </p>
-              <p className="mt-0.5 font-mono text-lg font-bold tracking-tight text-[var(--accent-green)] sm:text-xl">
-                ${EARNED_SO_FAR.toLocaleString()}
-              </p>
+          <div className="relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#86efac]/60 bg-[#dcfce7]/70 text-[#10b981] dark:border-[#22c55e]/35 dark:bg-[#22c55e]/15 dark:text-[#34d399]">
+                  <TrendingUp className="h-4 w-4" />
+                </span>
+                <span className="font-mono text-[13px] font-bold uppercase tracking-[0.15em] text-[#10b981] dark:text-[#34d399]">
+                  2026 EARNING GOAL
+                </span>
+              </div>
+
+              <span className="font-mono text-xs text-[var(--text-secondary)]">
+                {PROGRESS_PERCENT}% complete
+              </span>
             </div>
 
-            <div className="text-right">
-              <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                Annual goal
-              </p>
-              <p className="mt-0.5 font-mono text-lg font-bold tracking-tight text-[var(--accent-green)] sm:text-xl">
-                ${ANNUAL_GOAL.toLocaleString()}
-              </p>
+            {/* Progress Bar with Flowing Glow */}
+            <div
+              className="relative mt-5 h-3.5 w-full overflow-hidden rounded-full bg-[var(--bg-main)] shadow-inner"
+              role="progressbar"
+              aria-valuenow={EARNED_SO_FAR}
+              aria-valuemin={0}
+              aria-valuemax={ANNUAL_GOAL}
+              aria-label="2026 earning goal progress"
+            >
+              <motion.div
+                initial={{ width: 0 }}
+                whileInView={{ width: `${PROGRESS_PERCENT}%` }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#22c55e] via-[#34d399] to-[#6ee7b7] shadow-[0_0_12px_rgba(52,211,153,0.5)]"
+              >
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ x: ['-120%', '220%'] }}
+                  transition={{
+                    duration: 2.0,
+                    repeat: Infinity,
+                    repeatDelay: 0.8,
+                    ease: 'easeInOut',
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+                />
+              </motion.div>
+
+              {/* Glowing white tip dot */}
+              <motion.span
+                initial={{ left: '0%', opacity: 0 }}
+                whileInView={{ left: `calc(${PROGRESS_PERCENT}% - 12px)`, opacity: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)]"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs text-[var(--text-secondary)]">
+                  Earned so far
+                </p>
+                <p className="mt-1 font-mono text-xl font-bold tracking-tight text-[#10b981] dark:text-[#34d399] sm:text-2xl">
+                  ${EARNED_SO_FAR.toLocaleString()}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="font-mono text-xs text-[var(--text-secondary)]">
+                  Annual goal
+                </p>
+                <p className="mt-1 font-mono text-xl font-bold tracking-tight text-[#10b981] dark:text-[#34d399] sm:text-2xl">
+                  ${ANNUAL_GOAL.toLocaleString()}
+                </p>
+              </div>
             </div>
           </div>
         </div>
