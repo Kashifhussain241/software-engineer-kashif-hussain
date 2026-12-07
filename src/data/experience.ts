@@ -25,15 +25,25 @@ export const experiences: ExperienceEntry[] = [
   },
   {
     id: 'technology-junction',
-    organization: 'Technology Junction',
-    role: '[ADD VERIFIED DESIGNATION]',
-    duration: '[ADD VERIFIED DATES]',
-    technologies: ['React', '.NET', 'SQL Server'],
+    organization: 'Technology Junction (NASTP), Rawalpindi',
+    role: 'Software Engineer',
+    duration: 'Jul 2026 – Present',
+    technologies: [
+      'React 18',
+      'TypeScript',
+      'ASP.NET Core',
+      '.NET',
+      'REST APIs',
+      'Entity Framework Core',
+      'SQL Server',
+    ],
     description:
-      'Administrative application and business software development.',
+      'Building and maintaining full-stack web applications with React 18, TypeScript, ASP.NET Core, and .NET.',
     responsibilities: [
-      'Developed administrative interfaces and business application features.',
-      'Integrated frontend workflows with .NET APIs and SQL Server where applicable.',
+      'Build and maintain full-stack web applications with React 18, TypeScript, ASP.NET Core and .NET.',
+      'Design and integrate REST APIs, using Entity Framework Core and SQL Server for data access and database design.',
+      'Implement separate customer and admin portals with role-based access and authentication.',
+      'Work with the team on feature delivery, testing, debugging and maintenance.',
     ],
   },
   {
