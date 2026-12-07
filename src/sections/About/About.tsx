@@ -14,8 +14,8 @@ export function About() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                 ABOUT
               </span>
             </div>
@@ -34,31 +34,50 @@ export function About() {
         </div>
 
         {/* Two-Column Editorial Introduction */}
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          <div className="max-w-[62ch] space-y-4 text-[15px] font-normal leading-[1.7] text-[var(--text-primary)] sm:text-base lg:col-span-7">
-            {personalInfo.aboutParagraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start md:gap-7 lg:gap-8">
+          <div className="max-w-[60ch] space-y-5 md:col-span-7">
+            <p className="text-[15.5px] font-medium leading-[1.78] text-[var(--text-primary)] sm:text-[16.5px]">
+              {personalInfo.aboutParagraphs[0]}
+            </p>
+            <p className="text-[14.5px] font-normal leading-[1.78] text-[var(--text-secondary)] sm:text-[15.5px]">
+              {personalInfo.aboutParagraphs[1]}
+            </p>
           </div>
 
           <aside
             aria-label="Developer Profile Details"
-            className="lg:col-span-5"
+            className="md:col-span-5"
           >
-            <div className="divide-y divide-[var(--grid-border)] rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface-tint)]/45 shadow-[var(--shadow-subtle)]">
-              {personalInfo.profileDetails.map((detail) => (
-                <div
-                  key={detail.index}
-                  className="px-4 py-3 transition-colors duration-200 hover:bg-[var(--bg-surface)]/80"
-                >
-                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-secondary)]">
-                    <span className="text-[var(--accent-gold)]">{detail.index}</span> — {detail.label}
-                  </p>
-                  <p className="mt-1 text-[13px] font-semibold leading-snug text-[var(--text-primary)]">
-                    {detail.value}
-                  </p>
-                </div>
-              ))}
+            <div className="divide-y divide-[var(--grid-border)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface)]/85 shadow-[var(--shadow-subtle)]">
+              {personalInfo.profileDetails.map((detail) => {
+                const isStack = detail.label === 'PRIMARY STACK';
+                return (
+                  <div
+                    key={detail.index}
+                    className="group px-4 py-3.5 transition-all duration-200 hover:bg-[var(--bg-surface-tint)]/45 sm:px-5"
+                  >
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                      <span className="text-[var(--accent-gold)]">{detail.index}</span> — {detail.label}
+                    </p>
+                    {isStack ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {detail.value.split(' · ').map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-main)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors duration-200 group-hover:border-[var(--accent-green)]/40"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-1.5 text-[13.5px] font-semibold leading-snug text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-green-deep)]">
+                        {detail.value}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </aside>
         </div>
