@@ -84,20 +84,34 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         {/* RIGHT: Info, GitHub, Theme Toggle, Mobile Menu */}
         <div className="flex shrink-0 items-center gap-2">
           <div className="relative">
-            <button
+            <motion.button
               type="button"
               onClick={() => setInfoOpen((prev) => !prev)}
               aria-expanded={infoOpen}
               aria-label="Toggle quick profile information"
               title="Quick profile information"
-              className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border bg-[var(--bg-surface)] transition-all duration-200 ${
+              animate={
                 infoOpen
-                  ? 'border-[var(--accent-green)] bg-[var(--accent-green-light)] text-[var(--accent-green-deep)] shadow-[0_0_12px_rgba(35,122,80,0.38)]'
-                  : 'border-[var(--accent-green)]/35 text-[var(--text-primary)] shadow-[0_0_8px_rgba(35,122,80,0.22)] hover:-translate-y-0.5 hover:border-[var(--accent-green)] hover:text-[var(--accent-green)] hover:shadow-[0_0_12px_rgba(35,122,80,0.38)]'
+                  ? undefined
+                  : {
+                      boxShadow: [
+                        '0 0 5px rgba(35, 122, 80, 0.16)',
+                        '0 0 11px rgba(35, 122, 80, 0.36)',
+                        '0 0 5px rgba(35, 122, 80, 0.16)',
+                      ],
+                    }
+              }
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border bg-[var(--bg-surface)] transition-colors duration-200 ${
+                infoOpen
+                  ? 'border-[var(--accent-green)] bg-[var(--accent-green-light)] text-[var(--accent-green-deep)] shadow-[0_0_12px_rgba(35,122,80,0.4)]'
+                  : 'border-[var(--accent-green)]/40 text-[var(--text-primary)] hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]'
               }`}
             >
               <Info className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
 
             <AnimatePresence>
               {infoOpen && (
@@ -153,18 +167,28 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             </AnimatePresence>
           </div>
 
-          <a
+          <motion.a
             href={personalInfo.github}
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub profile"
             title="GitHub profile"
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[#14A800]/55 bg-[#14A800]/10 text-[#14A800] shadow-[0_0_14px_rgba(20,168,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#14A800] hover:bg-[#14A800]/15 hover:shadow-[0_0_20px_rgba(20,168,0,0.68)] dark:border-[#22C55E]/55 dark:bg-[#22C55E]/10 dark:text-[#22C55E] dark:shadow-[0_0_14px_rgba(34,197,94,0.42)] dark:hover:shadow-[0_0_20px_rgba(34,197,94,0.65)]"
+            animate={{
+              boxShadow: [
+                '0 0 10px rgba(20, 168, 0, 0.35)',
+                '0 0 20px rgba(20, 168, 0, 0.72)',
+                '0 0 10px rgba(20, 168, 0, 0.35)',
+              ],
+            }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            whileHover={{ y: -2, scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[#14A800]/60 bg-[#14A800]/10 text-[#14A800] transition-colors duration-200 hover:border-[#14A800] hover:bg-[#14A800]/15 dark:border-[#22C55E]/60 dark:bg-[#22C55E]/10 dark:text-[#22C55E]"
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
               <path d={siGithub.path} />
             </svg>
-          </a>
+          </motion.a>
 
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
