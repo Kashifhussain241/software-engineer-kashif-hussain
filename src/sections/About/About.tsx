@@ -64,17 +64,20 @@ export function About() {
         </div>
 
         {/* Core Focus — Six Capabilities */}
-        <div className="mt-10 border-t border-[var(--grid-border)] pt-7">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <div className="mt-10 border-t border-[var(--grid-border)] pt-8">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-secondary)]">
-                CORE FOCUS
-              </p>
-              <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" aria-hidden="true" />
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+                  CORE FOCUS
+                </p>
+              </div>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                 Areas of software engineering and development I focus on.
               </p>
             </div>
-            <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+            <span className="shrink-0 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
               {personalInfo.coreFocusCapabilities.length} capabilities
             </span>
           </div>
@@ -84,29 +87,34 @@ export function About() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.1 }}
-            className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2"
+            className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2"
           >
             {personalInfo.coreFocusCapabilities.map((cap) => (
-              <motion.div
+              <motion.article
                 key={cap.index}
                 variants={staggerItem}
-                className="group rounded-[var(--radius-md)] border border-[var(--grid-border)] bg-[var(--bg-surface)]/75 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-green)]/50 hover:bg-[var(--bg-surface)] hover:shadow-[var(--shadow-subtle)]"
+                className="group flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--grid-border)] bg-[var(--bg-surface)]/85 p-4 transition-all duration-[250ms] ease-out hover:-translate-y-1 hover:border-[var(--accent-green)]/55 hover:bg-[var(--bg-surface)] hover:shadow-[var(--shadow-card)] sm:p-5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-green)] transition-transform duration-200 group-hover:scale-125" />
-                    <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">
-                      {cap.title}
-                    </h3>
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent-green)] transition-transform duration-[250ms] ease-out group-hover:scale-125"
+                        aria-hidden="true"
+                      />
+                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--text-primary)] transition-colors duration-[250ms] group-hover:text-[var(--accent-green-deep)]">
+                        {cap.title}
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-gold)]">
+                      {cap.index}
+                    </span>
                   </div>
-                  <span className="font-mono text-[10px] font-medium text-[var(--accent-gold)]">
-                    {cap.index}
-                  </span>
+                  <p className="mt-2.5 text-[13.5px] font-normal leading-[1.65] text-[var(--text-secondary)]">
+                    {cap.description}
+                  </p>
                 </div>
-                <p className="mt-2 text-[13px] font-normal leading-[1.6] text-[var(--text-secondary)]">
-                  {cap.description}
-                </p>
-              </motion.div>
+              </motion.article>
             ))}
           </motion.div>
         </div>
