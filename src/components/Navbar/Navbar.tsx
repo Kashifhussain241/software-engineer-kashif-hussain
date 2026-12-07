@@ -40,8 +40,8 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--grid-border)] bg-[var(--bg-main)]/90 backdrop-blur-md transition-colors duration-200">
-      <div className="mx-auto flex h-[var(--header-height)] max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[var(--grid-border)] bg-[var(--bg-main)]/85 shadow-[var(--shadow-subtle)] backdrop-blur-md transition-colors duration-200">
+      <div className="mx-auto flex h-[var(--header-height)] max-w-5xl items-center justify-between gap-3 px-3.5 sm:px-6">
         {/* LEFT: Extreme top-left Clock + Date + Brand */}
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <DigitalClock />
@@ -82,7 +82,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         </nav>
 
         {/* RIGHT: Info, GitHub, Theme Toggle, Mobile Menu */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <div className="relative">
             <button
               type="button"
@@ -90,10 +90,10 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
               aria-expanded={infoOpen}
               aria-label="Toggle quick profile information"
               title="Quick profile information"
-              className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border bg-[var(--bg-surface)] transition-all ${
+              className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border bg-[var(--bg-surface)] transition-all duration-200 ${
                 infoOpen
-                  ? 'border-[var(--accent-green)] bg-[var(--accent-green-light)] text-[var(--accent-green-deep)]'
-                  : 'border-[var(--grid-border)] text-[var(--text-primary)] hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]'
+                  ? 'border-[var(--accent-green)] bg-[var(--accent-green-light)] text-[var(--accent-green-deep)] shadow-[0_0_12px_rgba(35,122,80,0.38)]'
+                  : 'border-[var(--accent-green)]/35 text-[var(--text-primary)] shadow-[0_0_8px_rgba(35,122,80,0.22)] hover:-translate-y-0.5 hover:border-[var(--accent-green)] hover:text-[var(--accent-green)] hover:shadow-[0_0_12px_rgba(35,122,80,0.38)]'
               }`}
             >
               <Info className="h-3.5 w-3.5" />
@@ -159,7 +159,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             rel="noreferrer"
             aria-label="GitHub profile"
             title="GitHub profile"
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--grid-border)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-all hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
+            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[#14A800]/55 bg-[#14A800]/10 text-[#14A800] shadow-[0_0_14px_rgba(20,168,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#14A800] hover:bg-[#14A800]/15 hover:shadow-[0_0_20px_rgba(20,168,0,0.68)] dark:border-[#22C55E]/55 dark:bg-[#22C55E]/10 dark:text-[#22C55E] dark:shadow-[0_0_14px_rgba(34,197,94,0.42)] dark:hover:shadow-[0_0_20px_rgba(34,197,94,0.65)]"
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
               <path d={siGithub.path} />
